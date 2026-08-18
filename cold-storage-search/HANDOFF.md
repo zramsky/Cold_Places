@@ -1,7 +1,7 @@
 # HANDOFF — Southeast cold storage acquisition search
 
 **Last updated:** 2026-08-18 · **Branch:** `claude/cold-storage-pass-1-states-4uz7ai`
-**Status:** Pass 1 complete for all five states (GA, AL, TN, AR, NC) and awaiting client sign-off. Pass 2 (tri-state) not started and must not be run until explicitly requested.
+**Status:** Pass 1 complete for all five states (GA, AL, TN, AR, NC). Client has ruled on the deal-size ceiling (see §6). Records requests drafted and ready to send (see `pass1-southeast/records-requests/`). Pass 2 (tri-state) not started and must not be run until explicitly requested.
 
 ---
 
@@ -10,7 +10,7 @@
 | | |
 |---|---|
 | **Done** | Pass 1 · **Georgia** (5 targets) and Pass 1 · **Alabama, Tennessee, Arkansas, North Carolina** (8 targets). Workbook totals: 13 targets, 62 exclusion rows, 64 sources, 32 manual follow-ups, 13 outreach briefs. |
-| **Next** | Nothing is queued. The client's four open decisions in §6 are what unblocks further work. |
+| **Next** | Send the five records requests in `pass1-southeast/records-requests/` — but read that folder's README first: **AL, TN and AR all restrict public records to in-state requesters.** Then the four verification calls (Manual_Followups #3). |
 | **Not started** | Pass 2 tri-state (NY/PA/CT/NJ counties). Do **not** begin without an explicit instruction. |
 | **Deliverables** | `pass1-southeast/cold-storage-targets-2026-08-18.xlsx` (6 tabs, 179 cols on `Targets`), `pass1-southeast/research-log.md` (both passes) |
 | **Git** | Georgia commit `f5519c7`; carryover commit `1423f75`; AL/TN/AR/NC appended on `claude/cold-storage-pass-1-states-4uz7ai`. |
@@ -106,9 +106,19 @@ Americold · Lineage · US Cold Storage · AGRO Merchants (→ Americold) · Clo
 
 ---
 
-## 6. Judgement calls the client has not yet ruled on
+## 6. Judgement calls — one now ruled, four still open
 
-1. **The $5M ceiling now affects more than half the workbook — this is the most consequential open question.** Seven of thirteen targets are likely above `DEAL_SIZE_CEILING` (Claxton, Eskimo, Arkansas Refrigerated Services, Southern Belle, Frez-N-Stor, Port of Wilmington, HPL). All were kept with the concern stated in `disqualifiers` rather than dropped. Confirm the client wants that treatment.
+**RULED 2026-08-18 — `DEAL_SIZE_CEILING` is guidance, not a hard rule.** The client has confirmed
+that the seven targets likely above $5,000,000 (Claxton, Eskimo, Arkansas Refrigerated Services,
+Southern Belle, Frez-N-Stor, Port of Wilmington, HPL) **stay on `Targets`** with the concern
+recorded in `disqualifiers`, exactly as they are. Do not drop them, and do not re-ask this
+question. Note what this does **not** decide: Dothan Warehouse remains excluded, because it fails
+the ceiling by an order of magnitude (~$45M of recent capital investment) rather than marginally.
+Re-opening it needs a specific new ceiling figure from the client, not this ruling.
+
+Still open:
+
+1. ~~The $5M ceiling.~~ **Ruled — see above.**
 2. **`FACILITY_COUNT_MAX = 3` is holding back the two best-fitting family businesses found in either pass.** **Georgia Cold Storage Co.** (Crisp family since the 1960s, 4 GA sites) and its Alabama sister **Gulf States Cold Storage Co.** (Andalusia, Dothan, Shreveport + a Savannah operation) are one family's business and must be re-opened together or not at all. **Atlanta Bonded Warehouse** (9 sites, family-run) is the same call.
 3. **A quality floor would drop three rows.** Hiemal 28, HPL 36 and Port of Wilmington 41 are on the sheet because they qualify on the stated criteria, not because the evidence supports pursuing them. HPL in particular has an owner who *bought* the business in 2021 and is expanding it.
 4. **Captive test applied consistently.** Claxton (owned by Crider Foods) and HPL/American Cold Storage (owned by the owner of Butts Foods) were both **kept**, because both serve third-party product. Warehouses serving only their parent's product were excluded.
@@ -128,6 +138,13 @@ cold-storage-search/
     ├── cold-storage-targets-2026-08-18.xlsx     6 tabs, 13 targets
     ├── research-log.md                          both passes, Georgia then AL/TN/AR/NC
     ├── raw-gda-food-establishment-universe.json Georgia licence register raw pull
+    ├── records-requests/                        five drafted filings, ready to send
+    │   ├── README.md                            STANDING WARNING - read before sending
+    │   ├── 01-epa-rmp-foia.md                   no standing issue - send first
+    │   ├── 02-north-carolina-ncdacs.md          no standing issue - send now
+    │   ├── 03-alabama-adph.md                   AL residents only; courtesy version included
+    │   ├── 04-tennessee-tda.md                  TN citizens only; courtesy version included
+    │   └── 05-arkansas-adh.md                   AR citizens/registered entities; courtesy version included
     └── scripts/
         ├── build_targets.py                     Georgia Targets tab
         ├── build_tabs2.py / build_tabs3.py      Georgia supporting tabs
