@@ -1,7 +1,7 @@
 # HANDOFF — Southeast cold storage acquisition search
 
-**Last updated:** 2026-08-18 · **Branch:** `claude/southeast-food-acquisition-3j71a0`
-**Status:** Pass 1 Georgia complete and awaiting client sign-off. AL, TN, AR, NC not started. Pass 2 (tri-state) not started and must not be run until explicitly requested.
+**Last updated:** 2026-08-18 · **Branch:** `claude/cold-storage-pass-1-states-4uz7ai`
+**Status:** Pass 1 complete for all five states (GA, AL, TN, AR, NC). Client has ruled on the deal-size ceiling (see §6). Records requests drafted and ready to send (see `pass1-southeast/records-requests/`). Pass 2 (tri-state) not started and must not be run until explicitly requested.
 
 ---
 
@@ -9,47 +9,55 @@
 
 | | |
 |---|---|
-| **Done** | Pass 1 · Georgia. 5 qualified targets, 38 exclusion rows, 28 sources logged, 14 manual follow-ups. |
-| **Next** | Pass 1 · Alabama, Tennessee, Arkansas, North Carolina — same config, same schema, append to the same workbook. |
+| **Done** | Pass 1 · **Georgia** (5 targets) and Pass 1 · **Alabama, Tennessee, Arkansas, North Carolina** (8 targets). Workbook totals: 13 targets, 62 exclusion rows, 64 sources, 32 manual follow-ups, 13 outreach briefs. |
+| **Next** | Send the five records requests in `pass1-southeast/records-requests/` — but read that folder's README first: **AL, TN and AR all restrict public records to in-state requesters.** Then the four verification calls (Manual_Followups #3). |
 | **Not started** | Pass 2 tri-state (NY/PA/CT/NJ counties). Do **not** begin without an explicit instruction. |
-| **Deliverables** | `pass1-southeast/cold-storage-targets-2026-08-18.xlsx` (6 tabs, 179 cols on `Targets`), `pass1-southeast/research-log.md` |
-| **Git** | Commit `f5519c7` exists locally. **The push to origin was blocked by a permission rule** — retry `git push -u origin claude/southeast-food-acquisition-3j71a0` once `git push` is allowed in settings. |
+| **Deliverables** | `pass1-southeast/cold-storage-targets-2026-08-18.xlsx` (6 tabs, 179 cols on `Targets`), `pass1-southeast/research-log.md` (both passes) |
+| **Git** | Georgia commit `f5519c7`; carryover commit `1423f75`; AL/TN/AR/NC appended on `claude/cold-storage-pass-1-states-4uz7ai`. |
 
-### Georgia result
-Thomasville Cold Storage 64 · Claxton Cold Storage 49 · Eskimo Cold Storage 49 · Dry & Cold Storage 40 · Hiemal Cold Storage 28. Nothing scored 70+.
-Contact coverage: CONFIRMED main phone 5/5 · mailing address 5/5 · principal email 2/5 · published direct dial 1/5.
+### Results by state
+
+| State | Targets | Best score |
+|---|---|---|
+| Georgia | 5 | Thomasville Cold Storage **64** |
+| Arkansas | 3 | Batesville Cold Storage **62** |
+| North Carolina | 3 | Kyrie Global, Inc. **58** |
+| Tennessee | 2 | Southern Belle Refrigerated **48** |
+| **Alabama** | **0** | — see §6.5 |
+
+Full ranking: Thomasville 64 · Batesville 62 · Kyrie Global 58 · Arkansas Refrigerated Services 51 · Claxton 49 · Eskimo 49 · Southern Belle 48 · Battleground 45 · Frez-N-Stor 42 · Port of Wilmington 41 · Dry & Cold 40 · HPL 36 · Hiemal 28. **Nothing scored 70+ in either pass.**
+
+Contact coverage across all 13: CONFIRMED main phone 11/13 · mailing address 13/13 · a named principal with a title 11/13 · an email that reaches a named individual **3/13**.
 
 ---
 
-## 2. The method that worked — reuse it in this order
+## 2. The method, revised by what the second pass learned
 
-**(a) The state food-warehouse licence register is the highest-value source.** In Georgia it produced universe *and* government-sourced phone numbers *and* a named contact per facility, in one pass. Find the equivalent in each remaining state before touching anything else.
+**(a) The state food-warehouse licence register — but only Georgia has one.** In Georgia the Department of Agriculture register produced universe *and* government-sourced phone numbers *and* a named contact per facility in one pass. **All four remaining states were checked first, and none publishes an equivalent.** Each state licences food warehouses; none makes the register public.
 
-Georgia's mechanics, as a template for what to look for:
 ```
-Program list : GET  https://www.forms.agr.georgia.gov/LicenseSearch/CompanyDropdown/RemoteDataSource_GetCompanies
-Search grid  : POST https://www.forms.agr.georgia.gov/LicenseSearch/LicenseReport/LicenseSearchGrid
-               ProgramID=104 ("Food Safety - Food Establishment Licenses")
-               companyName=<keyword>&page=1&pageSize=1000&skip=0&take=1000
-Returns      : Company, Contact, Address, City, State, Zip, County, Phone,
-               License, IssueDate, ExpirationDate, Email
+GA (works)  : POST https://www.forms.agr.georgia.gov/LicenseSearch/LicenseReport/LicenseSearchGrid
+              ProgramID=104, companyName=<keyword>, pageSize=1000
+              Returns Company, Contact, Address, City, County, Phone, Licence, Email
+AL          : ADPH Food, Milk & Lodging / Manufactured Food Processing — retail food SCORES only.
+              foodscores.state.al.us fails TLS on HTTPS, 503 on HTTP; appears decommissioned.
+TN          : TDA Consumer & Industry Services — publishes licensed GRANARIES, not food warehouses.
+              Licence data sits behind the Trace First CoreOne holder portal.
+AR          : ADH Food Protection portal is RETAIL-only and matches names PHONETICALLY
+              (a search for REFRIGERAT returns RIVERSIDE). No AR cold store appears in it.
+NC          : NCDA&CS Food & Drug Protection — inspects warehouses, links no list at all.
 ```
-Keyword sweep that worked (31 terms, 2 s apart): `COLD STORAGE, COLD, FREEZER, FROZEN, REFRIGERAT, WAREHOUS, ICEHOUSE, LOGISTIC, DISTRIBUT, TERMINAL, STORAGE, CHILL, POLAR, ARCTIC, PACKING, 3PL, ICE, FRIGID, PENGUIN, SNOW, GLACIER, SUB ZERO, SUBZERO, TEMP, COOLER, FREEZE, TRANSFER, CHAIN, PERISH, QUICK FREEZE, BLAST`. The second half of that list produced almost nothing but retail ice houses in Georgia — run it, but don't expect much.
+Public records requests for all four are `Manual_Followups #1`, with the programme owner and contact for each. **File these before any further state work.**
 
-Starting points for the remaining states (verify; these are the programme owners, not confirmed endpoints):
-- **AL** — Alabama Dept. of Public Health, Food Establishment Sanitation; ADAI for warehouses
-- **TN** — Tennessee Dept. of Agriculture, Food Manufacturer/Warehouse licences
-- **AR** — Arkansas Dept. of Health, Food Protection; ADA for warehouses
-- **NC** — NCDA&CS Food & Drug Protection Division, food establishment registrations
+**(b) FMCSA SAFER is the best available substitute — work it second in every state.**
+`https://safer.fmcsa.dot.gov/query.asp` (POST `searchtype=ANY&query_type=queryCarrierSnapshot&query_param=NAME&query_string=<name>`; a keyword hit returns a select page whose link carries `query_param=USDOT&query_string=<dot>`). For any operator with carrier or broker authority it returns federally filed legal name, **registered DBA**, physical address, mailing address, phone, operating status, MCS-150 date and fleet size. It confirmed Kyrie Global, Arkansas Refrigerated Services (and its DBA "ARS Solutions") and ARS Logistics LLC. It returned NO RECORD for six others — a supplement, not a substitute.
 
-If a state only offers the list by public records request, **log the request URL on `Manual_Followups` and move on** — do not substitute a guess.
+**(c) GCCA 2021 published directory PDF.** Fully mined for all five states. Extraction for AL/AR/TN/NC is banked in `carryover/`. The gated directory at gcca.org needs a login and was not used.
+Reproduction detail: `https://www.gcca.org/legacy-system/coldfactmagazine/0710_GCCA%20ColdFacts_RWL%20Showcase%20Directory%20Insert%202021_FINAL_lowres_091321.pdf`, 32 pages, four columns per page, crop by x-coordinate `(28,167) (167,302) (302,438) (438,605)` on 612 pt pages.
 
-**(b) GCCA 2021 published directory PDF.** Already mined for all four remaining states — see §4. The gated directory at gcca.org requires a login and was not used; don't use it.
-Reproduction detail if needed: `https://www.gcca.org/legacy-system/coldfactmagazine/0710_GCCA%20ColdFacts_RWL%20Showcase%20Directory%20Insert%202021_FINAL_lowres_091321.pdf`, 32 pages, four columns per page. Naive text extraction interleaves the columns into nonsense. Crop by x-coordinate: `(28,167) (167,302) (302,438) (438,605)` on 612 pt pages. AL/AR are on p19, GA p22, TN p28, NC around p27.
+**(d) Refrigerated & Frozen Foods Warehouse Guide.** `robots.txt` permits `/directories/` at `Crawl-delay: 10` — honour it. **Fetch the listing DETAIL pages, not just the index**: they carry address and phone, and they were the *only* source of a phone number for Port of Wilmington Cold Storage, which publishes none on its own site.
 
-**(c) Refrigerated & Frozen Foods Warehouse Guide.** `robots.txt` permits `/directories/` with `Crawl-delay: 10` — honour it. The site's own state filter does not filter; walk the A–Z index instead. Already walked; the 33 listing URLs for AL/TN/AR/NC are in `carryover/`. **Caveat: the walk capped at 5 pages per letter, so letters with many entries (notably L) may be incomplete.** Detail pages carry only name, address and phone — its real value is cross-validation.
-
-**(d) Then, per candidate:** company website (about/contact/services pages), local and trade press for ownership, LoopNet/Crexi for building specs and on-market status, OSM Nominatim for lat/lng (1.5 s apart, identifying User-Agent).
+**(e) Then, per candidate:** company website (about/contact/services/blog — the blog is where ownership often surfaces), local and trade press for ownership, WordPress `?rest_route=/wp/v2/pages&per_page=100` where the site runs WordPress (this pulled all 20 ARS pages in one request), OSM Nominatim for lat/lng (1.5 s apart, identifying User-Agent).
 
 ---
 
@@ -57,53 +65,88 @@ Reproduction detail if needed: `https://www.gcca.org/legacy-system/coldfactmagaz
 
 | Source | Status | Action |
 |---|---|---|
-| **EPA RMP** | **Unavailable by every route.** Public Data Tool offline; ECHO has no RMP service (`rmp_rest_services.get_facilities` → 404); Envirofacts `rmp_facility` → "table is not available"; FRS `pgm_sys_acrnm=RMP` → empty. | Don't re-test. `ammonia_charge_lbs`, `rmp_program_level`, `rmp_last_filed`, `rmp_5yr_accidents` are `NOT FOUND` everywhere. Where a company publishes ammonia use, mark `psm_applicable` Y/**INFERRED** and say why. FOIA is raised as follow-up #1. |
-| **Secretary of State** | GA blocked by Cloudflare 403. Expect the same in other southeastern states. | Do not bypass. Log per-state on `Manual_Followups`. |
+| **EPA RMP** | **Unavailable by every route**, re-confirmed in the second pass. Public Data Tool offline; ECHO has no RMP service; Envirofacts `rmp_facility` unavailable; FRS `pgm_sys_acrnm=RMP` empty. | Don't re-test. `ammonia_charge_lbs`, `rmp_program_level`, `rmp_last_filed`, `rmp_5yr_accidents` are `NOT FOUND` everywhere. FOIA is follow-up #2. |
+| **EPA FRS as a NAICS 493120 universe** | **Fails.** `frs_naics` filtered to 493120 returns programme cross-reference rows with no names or addresses; `frs_facility_site` and `frs_program_facility` **silently ignore** a `naics_code` path filter and return unrelated firms. | Don't re-test without a working join. |
+| **FDA Data Dashboard** | `/ora/api/` 301s to `/oii/api/`, which 404s on every endpoint. | Don't re-test. |
+| **Secretary of State — all five states** | GA, NC: Cloudflare 403. TN: Cloudflare Turnstile. AR: host does not resolve. AL: TLS failure. | Do not bypass. Manual browser job, ~10 min per state. Follow-up #5. |
 | **USDA FSIS** | Akamai 403 on the MPI CSV and establishment pages. | Manual browser download. |
-| **Bizapedia** | $199/yr paywall. | Never treat a search-engine summary of a paywalled page as better than INFERRED. |
-| **OpenCorporates** | 403. | — |
+| **CarrierSource** | Cloudflare 403 to both direct fetch and the fetch tool. | — |
+| **frozen-goods.com** | Every state page returns HTTP 500 (WordPress error). | Dead; indexed content only. |
+| **compasscold.com** | JavaScript CAPTCHA redirect. | Company is excluded on deal size anyway. |
+| **alabamanewscenter.com** | 403 to automated requests. | Same releases are on madeinalabama.com. |
+| **Bizapedia / OpenCorporates** | Paywall / 403. | Never treat a search-engine or aggregator summary as better than INFERRED. |
 | **GCCA live directory** | Member login. | Not used. 2021 PDF only. |
-| **SQF / BRCGS / AIB directories** | Deferred, not blocked. | Worth doing for all states at once. |
+| **SQF / BRCGS / AIB directories** | Deferred, not blocked. | Worth doing once for all 13 targets — follow-up #14. |
+
+### Directories that are not worth the time
+- **Leonard's Guide** cold storage category: *"There are no companies in this category"* for AL, AR **and** NC; one paid listing for TN. Advertiser directory, not a census.
+- **FleetOwner PRW Directory**: two to four entries per state, all Americold / US Cold Storage / Interstate Warehousing. Negative evidence only.
 
 ---
 
-## 4. Head start already banked for the remaining states
+## 4. Named exclusions already applied across all five states
 
-`carryover/gcca-2021-members-AL-AR-TN-NC.json` and `carryover/rff-warehouse-guide-AL-TN-AR-NC.txt`.
+Americold · Lineage · US Cold Storage · AGRO Merchants (→ Americold) · Cloverleaf (→ Americold) · Burris · NewCold · Interstate Warehousing (Tippmann) · FW Logistics · MTC Logistics · H&M Bay · GXO · ID Logistics · Matson · Goggin · East Coast Warehouse · Vertical Cold Storage (Platform Ventures) · Arcadia Cold · Envision Cold · Agile Cold · MEDLOG · CJ Logistics · Bonded Logistics (NC, 8 sites) · Porter Logistics.
 
-**Independent candidates already surfaced — start here:**
-
-| State | Candidate | Notes |
-|---|---|---|
-| AL | **Gulf States Cold Storage Co.** — Andalusia + Dothan | Crisp family sister company to Georgia Cold Storage Co. Surfaced during the GA pass. Strong lead. |
-| AL | **Dothan Warehouse Freezer Storage** — Dothan | dothanwarehouse.com |
-| AR | **Arkansas Refrigerated Services, Inc.** — Fort Smith | arkansasrefrigerated.com |
-| AR | **Batesville Cold Storage** — Batesville | frostyaire.com |
-| AR | **Frez-N-Stor, Inc.** — Springdale | fnscold.com |
-| TN | **ACS Holdings, LLC / American Cold Storage** — Jackson | hpltn.com |
-| NC | **Kyrie Global, Inc.** — Greensboro | kyrieglobal.com |
-| NC | **Port of Wilmington Cold Storage** — Wilmington | pwcold.com — check ownership, likely institutionally backed |
-
-**Already-known exclusions to apply immediately** (all appear in the remaining states): Americold, Lineage, US Cold Storage, AGRO Merchants (→ Americold), Burris, NewCold, Interstate Warehousing (Tippmann), FW Logistics, MTC Logistics (Baltimore, 4+ sites), H&M Bay (MD transport broker), GXO, ID Logistics, Matson.
-
-**Memphis note:** `DEPRIORITIZE_METROS` includes Memphis. West Memphis AR and Arlington/Covington TN sit in that metro — apply the market-quality deduction and state the reason, do not exclude.
+**Lead-generation / broker sites deliberately NOT built into target rows** (same pattern, twice): `atlantacoldstorage.org` in Georgia and **Palisades Logistics**, which markets AL/NC/TN capacity — including a Dothan facility whose published breakdown matches Dothan Warehouse's own figures.
 
 ---
 
 ## 5. Conventions to keep consistent
 
-- **Schema:** 179 columns on `Targets`, every substantive field paired with `_src` and `_conf`. Read the header row of the existing tab and match it exactly — don't rebuild it.
-- **Confidence:** `CONFIRMED` (government filing, company's own site, person's own LinkedIn) · `LIKELY` (multiple consistent secondary sources) · `INFERRED` (must be explained) · `CONFLICT` (record both values).
+- **Schema:** 179 columns on `Targets`, every substantive field paired with `_src` and `_conf`. Read the header row and match it exactly — don't rebuild it. `scripts/append_al_tn_ar_nc.py` is the working example of an append that does this.
+- **Confidence:** `CONFIRMED` (government filing, company's own site, person's own LinkedIn) · `LIKELY` (multiple consistent secondary sources) · `INFERRED` (must be explained) · `CONFLICT` (record both values). **Aggregators — Manta, Buzzfile, ZoomInfo, RocketReach — are never better than INFERRED**, even when they are rendering a real state filing.
 - **`NOT FOUND` is the answer** when nothing was found. Never leave blank, never fill with a plausible value.
-- **Never construct a phone number or email.** Pattern-inferred emails go on `Inferred_Contacts` only, never on `Targets`. No personal mobiles unless the *company itself* publishes them in its own staff directory (that carve-out was used once, for Eskimo, and the row says so).
-- **No ages.** Founding years, career start years and published tenure only.
-- **No family details** even when a company website volunteers them — Eskimo's "our story" page names spouses and children; only professional tenure was taken.
+- **Never construct a phone number or email.** Pattern-inferred emails go on `Inferred_Contacts` only, never on `Targets` — and one group address does **not** establish a personal-address pattern (see the FREZ-N-STOR row: six named executives, one sales alias, nothing inferred). No personal mobiles unless the *company itself* publishes them in its own staff directory.
+- **No ages. No family details.** Founding years, career start years and published tenure only.
 - **Scoring:** succession 0–30 · operational upside 0–25 · deal feasibility 0–20 · market quality 0–15 · risk 0 to −20. Show the component breakdown in `score_rationale`. Colour `priority_score`: green 70+, yellow 40–69, grey <40.
+- **`DEPRIORITIZE_METROS`:** apply the deduction and state the reason; do not exclude. Memphis-adjacent towns were checked in this pass — Jackson TN (~80 mi) and Martin TN (~130 mi) are **not** in the metro and were not deducted, and the rows say so.
 - **Batch size 25**, write to disk after each batch.
+- **`Excluded` tab column 2 is still headed `ga_locations_seen`.** Non-Georgia values are written into it prefixed with a state code. Rename it if the client prefers `locations_seen`.
 
-## 6. Judgement calls the client has not yet ruled on
+---
 
-1. **Georgia Cold Storage Co.** (Crisp family, since the 1960s) and **Atlanta Bonded Warehouse** (F. Joseph Keith) were excluded *purely* on facility count (4 and 9 sites). If the client relaxes `FACILITY_COUNT_MAX`, Georgia Cold Storage is the best-fitting company found in the state and should be promoted to `Targets`.
-2. **Claxton was kept, not excluded as captive** — Crider Foods owns it, but it operates as a genuine PRW with third-party export business. Same test should be applied consistently in other states.
-3. **Hiemal (score 28) was included** because it qualifies on the stated criteria, not because it is worth pursuing. If the client wants a quality floor, say so and it drops.
-4. **Two of five Georgia targets are likely above the $5M ceiling** (Claxton, Eskimo). They were kept with the concern stated in `disqualifiers` rather than dropped. Confirm the client wants that treatment.
+## 6. Judgement calls — one now ruled, four still open
+
+**RULED 2026-08-18 — `DEAL_SIZE_CEILING` is guidance, not a hard rule.** The client has confirmed
+that the seven targets likely above $5,000,000 (Claxton, Eskimo, Arkansas Refrigerated Services,
+Southern Belle, Frez-N-Stor, Port of Wilmington, HPL) **stay on `Targets`** with the concern
+recorded in `disqualifiers`, exactly as they are. Do not drop them, and do not re-ask this
+question. Note what this does **not** decide: Dothan Warehouse remains excluded, because it fails
+the ceiling by an order of magnitude (~$45M of recent capital investment) rather than marginally.
+Re-opening it needs a specific new ceiling figure from the client, not this ruling.
+
+Still open:
+
+1. ~~The $5M ceiling.~~ **Ruled — see above.**
+2. **`FACILITY_COUNT_MAX = 3` is holding back the two best-fitting family businesses found in either pass.** **Georgia Cold Storage Co.** (Crisp family since the 1960s, 4 GA sites) and its Alabama sister **Gulf States Cold Storage Co.** (Andalusia, Dothan, Shreveport + a Savannah operation) are one family's business and must be re-opened together or not at all. **Atlanta Bonded Warehouse** (9 sites, family-run) is the same call.
+3. **A quality floor would drop three rows.** Hiemal 28, HPL 36 and Port of Wilmington 41 are on the sheet because they qualify on the stated criteria, not because the evidence supports pursuing them. HPL in particular has an owner who *bought* the business in 2021 and is expanding it.
+4. **Captive test applied consistently.** Claxton (owned by Crider Foods) and HPL/American Cold Storage (owned by the owner of Butts Foods) were both **kept**, because both serve third-party product. Warehouses serving only their parent's product were excluded.
+5. **Alabama returned zero, and it rests on the two parameters above.** **Dothan Warehouse** — third-generation family business, Turner Jones President, BRC across 1.3M sq ft, 185,000 sq ft refrigerated — is excluded on deal size alone (~$45M of recent capital investment, revenue up 10× since 2010). **Gulf States Cold Storage** is excluded on facility count. Relax either parameter and Alabama has targets; leave both and it does not.
+
+---
+
+## 7. Files
+
+```
+cold-storage-search/
+├── HANDOFF.md                                   this file
+├── carryover/
+│   ├── gcca-2021-members-AL-AR-TN-NC.json       GCCA 2021 extraction, 55 entries
+│   └── rff-warehouse-guide-AL-TN-AR-NC.txt      33 RFF listing URLs
+└── pass1-southeast/
+    ├── cold-storage-targets-2026-08-18.xlsx     6 tabs, 13 targets
+    ├── research-log.md                          both passes, Georgia then AL/TN/AR/NC
+    ├── raw-gda-food-establishment-universe.json Georgia licence register raw pull
+    ├── records-requests/                        five drafted filings, ready to send
+    │   ├── README.md                            STANDING WARNING - read before sending
+    │   ├── 01-epa-rmp-foia.md                   no standing issue - send first
+    │   ├── 02-north-carolina-ncdacs.md          no standing issue - send now
+    │   ├── 03-alabama-adph.md                   AL residents only; courtesy version included
+    │   ├── 04-tennessee-tda.md                  TN citizens only; courtesy version included
+    │   └── 05-arkansas-adh.md                   AR citizens/registered entities; courtesy version included
+    └── scripts/
+        ├── build_targets.py                     Georgia Targets tab
+        ├── build_tabs2.py / build_tabs3.py      Georgia supporting tabs
+        └── append_al_tn_ar_nc.py                AL/TN/AR/NC append (idempotent from a clean book)
+```
